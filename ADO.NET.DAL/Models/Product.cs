@@ -9,4 +9,5 @@ public record Product
     public bool IsPurchased { get; set; }
     public string UserName { get; set; }
     // тествовый комит 
+    public string CategoryName { get; set; }
 }

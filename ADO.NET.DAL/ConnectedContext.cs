@@ -20,9 +20,10 @@ public class ConnectedContext(DbConnection connection)
         //                    """;
 
         const string sql = """
-                            SELECT table_products.id AS id, price, item_name, quantity, is_purchased, name
+                            SELECT table_products.id AS id, price, item_name, quantity, is_purchased, table_users.name AS userName, table_categories.name AS categName
                             FROM table_products
                             LEFT JOIN table_users ON  table_users.id = table_products.user_id
+                            LEFT JOIN table_categories ON table_categories.id = table_products.category_id;
                            """;
 
         var command = _connection.CreateCommand();
@@ -122,6 +123,7 @@ public class ConnectedContext(DbConnection connection)
         isDriverParameter.ParameterName = "@is_driver";
         isDriverParameter.Value = user.IsDriver;
         command.Parameters.Add(isDriverParameter);
+
 
 
         command.ExecuteNonQuery();
@@ -431,4 +433,65 @@ public class ConnectedContext(DbConnection connection)
         }
     }
     
+    public void DeleteUser(int userId)
+    {
+        const string sql = """
+                            DELETE FROM table_users WHERE id = @id;
+                            """;
+        using (var command = _connection.CreateCommand())
+        {
+            command.CommandText = sql;
+
+            var userIdParameter = command.CreateParameter();
+            userIdParameter.ParameterName = "@id";
+            userIdParameter.Value = userId;
+            command.Parameters.Add(userIdParameter);
+
+            if (_connection.State != ConnectionState.Open) _connection.Open();
+            command.ExecuteNonQuery();
+        }
+    }
+
+    public IEnumerable<User> GetUsersByFilter(string namePart)
+    {
+        var result = new List<User>();
+        _connection.Open();
+
+        const string sql = """
+                            SELECT id, name, is_driver
+                            FROM table_users
+                            WHERE name ILIKE '%' || @namePart || '%';
+                            """;
+
+        var command = _connection.CreateCommand();
+        command.CommandText = sql;
+
+        var userNamePartParameter = command.CreateParameter();
+        userNamePartParameter.ParameterName = "@namePart";
+        userNamePartParameter.Value = namePart ?? string.Empty;
+        command.Parameters.Add(userNamePartParameter);
+
+        var reader = command.ExecuteReader();
+
+        if (reader.HasRows)
+        {
+            while (reader.Read())
+            {
+                var id = reader.GetInt32("id");
+                var isDriver = reader.GetBoolean("is_driver");
+                var name = reader.GetString("name");
+
+                result.Add(new User()
+                {
+                    Id = id,
+                    Name = name,
+                    IsDriver = isDriver,
+                });
+            }
+        }
+
+        _connection.Close();
+        return result;
+    }
+
 }

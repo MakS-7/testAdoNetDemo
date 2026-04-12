@@ -8,6 +8,12 @@ CREATE TABLE table_users(
     is_driver BOOLEAN DEFAULT FALSE
 );
 
+CREATE TABLE table_categories(
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+
 CREATE TABLE table_products(
     id SERIAL PRIMARY KEY,
     item_name TEXT NOT NUll,
@@ -15,5 +21,7 @@ CREATE TABLE table_products(
     price NUMERIC DEFAULT 0 CHECK (price >= 0),
     is_purchased BOOLEAN DEFAULT FALSE,
     user_id INTEGER NULL,
-    FOREIGN KEY (user_id) REFERENCES table_users(id)
+    category_id INTEGER NULL,
+    FOREIGN KEY (user_id) REFERENCES table_users(id) ON DELETE NULL,
+    FOREIGN KEY (category_id) REFERENCES table_categories(id) ON DELETE NULL
 )
