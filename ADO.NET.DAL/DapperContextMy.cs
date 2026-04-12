@@ -71,6 +71,22 @@ public class DapperContextMy(DbConnection connection)
         return _connection.Query<Product>(sql);
     }
 
+    public decimal GetTotalCost()
+    {
+        const string sql = """
+                            SELECT SUM(price * quantity) FROM table_products;
+                            """;
+        return _connection.QuerySingleOrDefault<decimal>(sql);
+    }
+
+    public IEnumerable<string> GetProductNames()
+    {
+        const string sql = """
+                            SELECT name FROM table_products;
+                            """;
+        return _connection.Query<string>(sql);
+    }
+
     public User? GetUserById(int userId)
     {
         var sql = $"""
@@ -105,5 +121,25 @@ public class DapperContextMy(DbConnection connection)
                      VALUES (@{nameof(User.Name)}, @{nameof(User.IsDriver)});
                      """;
         return _connection.Execute(query, users);
+    }
+
+    public void AddProduct(Product product)
+    {
+        var sql = $"""
+                    INSERT INTO table_products (name, price, quantity)
+                    VALUES (@{nameof(Product.Name)}, @{nameof(Product.Price)}, @{nameof(Product.Quantity)});
+                    """;
+
+        _connection.Execute(sql, product);
+    }
+
+    public int AddProduct(IEnumerable<Product> products)
+    {
+        var sql = $"""
+                    INSERT INTO table_products (name, price, quantity)
+                    VALUES (@{nameof(Product.Name)}, @{nameof(Product.Price)}, @{nameof(Product.Quantity)});
+                    """;
+
+        return _connection.Execute(sql, products);
     }
 }
