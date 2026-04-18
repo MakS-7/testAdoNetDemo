@@ -25,3 +25,23 @@ CREATE TABLE table_products(
     FOREIGN KEY (user_id) REFERENCES table_users(id) ON DELETE NULL,
     FOREIGN KEY (category_id) REFERENCES table_categories(id) ON DELETE NULL
 )
+
+
+
+CREATE SCHEMA blog_shema;
+
+SET SEARCH_PATH TO blog_shema;
+
+CREATE TABLE table_authors(
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    bio TEXT
+);
+
+
+CREATE TABLE table_posts(
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    content TEXT,
+    author_id INTEGER REFERENCES table_authors(id)
+);
